@@ -1,142 +1,67 @@
-# FastAPI Backend — REST API with JWT Auth
+# TaskFlow API
 
-> Python backend with real JWT authentication, professional structure and development best practices.
-
----
-
-## About
-
-RESTful API built with **FastAPI** and authentication via **JSON Web Tokens (JWT)**, developed as a portfolio project focused on code quality, security and Python backend market standards.
-
----
+REST API for task management built with FastAPI, PostgreSQL and JWT authentication.
 
 ## Features
 
-- Full authentication with JWT (access token + refresh token)
-- Secure password hashing with bcrypt
-- Route protection with OAuth2 + Bearer Token
-- Auto-generated documentation via Swagger UI and ReDoc
-- Data validation with Pydantic v2
-- ORM with SQLAlchemy
-- Environment variables with python-dotenv
+- JWT authentication (register, login, protected routes)
+- Password hashing with bcrypt
+- Task CRUD scoped to the authenticated user
+- Request validation with Pydantic v2
+- Interactive docs via Swagger UI and ReDoc
 
----
+## Tech Stack
 
-## Stack
+Python 3.11, FastAPI, SQLAlchemy 2, PostgreSQL, python-jose, passlib (bcrypt), Pydantic v2, Uvicorn
 
-| Technology | Version | Purpose |
-|---|---|---|
-| Python | 3.11+ | Main language |
-| FastAPI | 0.110+ | Web framework |
-| SQLAlchemy | 2.x | ORM |
-| PostgreSQL | 15+ | Database |
-| python-jose | latest | JWT tokens |
-| passlib + bcrypt | latest | Password hashing |
-| Pydantic | v2 | Validation and serialization |
-| Uvicorn | latest | ASGI server |
+## Getting Started
 
----
-
-## Project Structure
-
-```
-TASKFLOW-API-PYTHON/
-├── app/
-│   ├── routers/
-│   │   ├── __init__.py
-│   │   ├── tasks.py       # Task routes
-│   │   └── users.py       # User routes
-│   ├── __init__.py
-│   ├── auth.py            # JWT authentication logic
-│   ├── database.py        # Database connection and session
-│   ├── main.py            # Application entry point
-│   └── models.py          # SQLAlchemy models
-├── .env
-├── requirements.txt
-└── index.html
-```
-
----
-
-## Authentication Flow
-
-```
-POST /auth/register   →  Creates user (password hashed with bcrypt)
-POST /auth/login      →  Returns JWT access_token
-GET  /users/me        →  Returns profile (Bearer token required)
-GET  /tasks           →  Lists authenticated user's tasks
-POST /tasks           →  Creates a new task
-PUT  /tasks/{id}      →  Updates a task
-DELETE /tasks/{id}    →  Deletes a task
-```
-
----
-
-## Running Locally
-
-### Requirements
-
-- Python 3.11+
-- PostgreSQL running locally
-
-### Setup
+Requires Python 3.11+ and a running PostgreSQL instance.
 
 ```bash
-# Clone the repository
-git clone https://github.com/your-username/taskflow-api-python.git
+git clone https://github.com/GabrielBorges240/taskflow-api-python.git
 cd taskflow-api-python
 
-# Create and activate virtual environment
 python -m venv .venv
-source .venv/bin/activate       # Linux/macOS
-.venv\Scripts\activate          # Windows
-
-# Install dependencies
+source .venv/bin/activate    # Windows: .venv\Scripts\activate
 pip install -r requirements.txt
 
-# Set up environment variables
-cp .env.example .env
-# Edit .env with your settings
+cp .env.example .env         # then edit with your values
+uvicorn app.main:app --reload
 ```
 
-### Environment Variables
+Environment variables:
 
 ```env
 DATABASE_URL=postgresql://user:password@localhost:5432/taskflow_db
-SECRET_KEY=your-secret-key-here
+SECRET_KEY=your-secret-key
 ALGORITHM=HS256
 ACCESS_TOKEN_EXPIRE_MINUTES=30
 ```
 
-### Start
+Docs: `http://localhost:8000/docs` (Swagger) and `http://localhost:8000/redoc`
 
-```bash
-uvicorn app.main:app --reload
+## Endpoints
+
+| Method | Route | Description | Auth |
+|--------|-------|-------------|------|
+| POST | `/auth/register` | Create user | No |
+| POST | `/auth/login` | Get access token | No |
+| GET | `/users/me` | Current user profile | Yes |
+| GET | `/tasks` | List your tasks | Yes |
+| POST | `/tasks` | Create a task | Yes |
+| PUT | `/tasks/{id}` | Update a task | Yes |
+| DELETE | `/tasks/{id}` | Delete a task | Yes |
+
+## Project Structure
+
 ```
-
-API will be available at `http://localhost:8000`
-
----
-
-## Documentation
-
-With the server running, access:
-
-- **Swagger UI:** `http://localhost:8000/docs`
-- **ReDoc:** `http://localhost:8000/redoc`
-
----
-
-## Technical Decisions
-
-- **Stateless JWT** with configurable expiration via environment variable
-- **Router separation** (tasks, users) to keep the codebase organized and scalable
-- **Dependency Injection** from FastAPI for authentication and database session on each route
-- **Pydantic v2** for strict input validation and response serialization
-- **SQLAlchemy** as ORM to abstract the database and make future DBMS changes easier
-
----
-
-## License
-
-[MIT](LICENSE)
+app/
+├── routers/
+│   ├── tasks.py     # task routes
+│   └── users.py     # user routes
+├── auth.py          # JWT and password logic
+├── database.py      # engine and session
+├── models.py        # SQLAlchemy models
+└── main.py          # app entry point
+```
